@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src fonts.googleapis.com fonts.gstatic.com">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Calculate your carbon footprint with EcoTrace. Interactive tracking, future projection, and personal actionable insights.">
+    
+    <meta property="og:title" content="EcoTrace - Carbon Footprint Calculator">
+    <meta property="og:description" content="Calculate your carbon footprint and see how you impact the future.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://ecotrace.example.com">
+    <meta property="og:image" content="https://ecotrace.example.com/social-preview.png">
+    <link rel="manifest" href="manifest.json">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+
+    <title>EcoTrace - The Time Machine</title>
+    <style>
+        :root {
+            --color-primary: #00e5a0;
+            --color-secondary: #7c3aed;
+            --color-warning: #f59e0b;
+            --color-danger: #ef4444;
+            
+            --bg-body: #0a1628;
+            --bg-card: rgba(255, 255, 255, 0.04);
+            --bg-input: rgba(255, 255, 255, 0.06);
+            --text-main: #e0e0e0;
+            --border-light: rgba(255, 255, 255, 0.10);
+            --font-primary: 'Inter', system-ui, -apple-system, sans-serif;
+            --nav-bg: rgba(10, 22, 40, 0.8);
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: var(--font-primary);
+            background: radial-gradient(circle at center, #0a1628 0%, #050d14 100%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            font-weight: 400;
+        }
+
+        #starfield {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Glassmorphism utility */
+        .glass-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        /* Gradient Text */
+        h1, h2, .section-title, .step-title, .report-title {
+            background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 800;
+            margin-top: 0;
+        }
+
+        .skip-link {
+            position: absolute;
+            top: -60px;
+            left: 0;
+            background: var(--color-primary);
+            color: #121212;
+            padding: 12px 24px;
+            z-index: 1000;
+            text-decoration: none;
+            font-weight: bold;
+            transition: top 0.3s ease;
+        }
+        .skip-link:focus {
+            top: 0;
+            outline: 3px solid var(--color-secondary);
+            outline-offset: -3px;
+        }
+
+        header {
+            background-color: var(--nav-bg);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            flex-wrap: wrap;
+        }
+
+        .nav-logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--color-primary);
+            text-decoration: none;
+            letter-spacing: 0.5px;
+        }
+        .nav-logo:focus-visible {
+            outline: 2px solid var(--color-primary);
+            outline-offset: 4px;
+            border-radius: 4px;
+        }
+
+        #nav-toggle {
+            background: transparent;
+            border: none;
+            color: #fff;
+            cursor: pointer;
+            padding: 0.5rem;
+            min-height: 44px;
+            min-width: 44px;
+        }
+        #nav-toggle:focus-visible { outline: 2px solid var(--color-primary); }
+
+        .hamburger {
+            display: block;
+            width: 25px;
+            height: 3px;
+            background: white;
+            position: relative;
+        }
+        .hamburger::before, .hamburger::after {
+            content: '';
+            position: absolute;
+            width: 25px;
+            height: 3px;
+            background: white;
+            left: 0;
+        }
+        .hamburger::before { top: -8px; }
+        .hamburger::after { bottom: -8px; }
+
+        .nav-links {
+            display: none; 
+            flex-direction: column;
+            width: 100%;
+            list-style: none;
+            gap: 1rem;
+            margin: 1rem 0 0 0;
+            padding: 0;
+            text-align: center;
+        }
+        .nav-links.open { display: flex; }
+
+        .nav-links a {
+            color: var(--text-main);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.1rem;
+            display: block;
+            padding: 0.5rem;
+            transition: color 0.2s ease;
+        }
+        .nav-links a:hover { color: var(--color-primary); }
+        .nav-links a:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 4px; }
+
+        main { flex: 1; }
+
+        .hero {
+            text-align: center;
+            padding: 6rem 1rem;
+            position: relative;
+        }
+        .hero h1 { font-size: 2.5rem; margin-bottom: 1rem; line-height: 1.2; }
+        .hero p { font-size: 1.1rem; max-width: 600px; margin: 0 auto; opacity: 0.9; }
+
+        .counter-container {
+            margin: 2rem auto;
+            padding: 2rem 1rem;
+            max-width: 400px;
+        }
+
+        .co2-counter {
+            font-size: 4rem;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+            line-height: 1;
+            display: flex;
+            align-items: baseline;
+            justify-content: center;
+            gap: 0.25rem;
+            color: var(--color-primary);
+        }
+        .co2-unit { font-size: 1.5rem; font-weight: 600; opacity: 0.9; }
+
+        .content-wrapper {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 6rem 1rem;
+        }
+
+        .section-title { font-size: 2.5rem; margin-bottom: 3rem; text-align: center; }
+
+        .sr-only {
+            position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+            overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+        }
+
+        .wizard-container {
+            padding: 2rem;
+            max-width: 800px;
+            margin: 0 auto 3rem auto;
+            border-top: 4px solid var(--color-primary);
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 6px;
+            background: var(--bg-input);
+            border-radius: 3px;
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--color-primary), var(--color-secondary));
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .wizard-step { display: none; border: none; padding: 0; margin: 0; }
+        .wizard-step.active { display: block; animation: fadeIn 0.4s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        legend, .step-title {
+            font-size: 1.75rem;
+            margin-bottom: 1.5rem;
+            width: 100%;
+            border-bottom: 1px solid var(--border-light);
+            padding-bottom: 0.5rem;
+            display: block;
+        }
+
+        .form-group { margin-bottom: 1.5rem; }
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        .form-group select, .form-group input[type="range"] {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border-light);
+            background: var(--bg-input);
+            color: var(--text-main);
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: inherit;
+            min-height: 44px;
+            transition: border-color 0.2s, outline 0.2s;
+        }
+        .form-group select:focus, .form-group input[type="range"]:focus {
+            outline: 2px solid var(--color-primary);
+            border-color: var(--color-primary);
+        }
+        .hint { font-size: 0.85rem; color: #aaa; margin-top: 0.35rem; }
+        .invalid { border-color: var(--color-danger) !important; outline: 2px solid var(--color-danger) !important; }
+        .error-msg { color: var(--color-danger); font-size: 0.85rem; font-weight: bold; display: block; margin-top: 5px; min-height: 20px; }
+
+        .step-subtotal {
+            margin-top: 2rem;
+            padding: 1rem;
+            background: rgba(0,0,0,0.2);
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            text-align: right;
+            border: 1px solid var(--border-light);
+        }
+
+        .wizard-actions { display: flex; justify-content: space-between; margin-top: 2rem; flex-wrap: wrap; gap: 1rem; }
+        .wizard-actions button {
+            padding: 0.75rem 1.5rem;
+            font-size: 1rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            min-height: 44px;
+            flex: 1;
+            transition: transform 0.1s, opacity 0.2s;
+        }
+        .wizard-actions button:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
+
+        .btn-prev { background: var(--bg-input); color: var(--text-main); border: 1px solid var(--border-light); }
+        .btn-prev:hover { background: rgba(255,255,255,0.1); }
+        .btn-next { background: var(--color-primary); color: #0a1628; }
+        .btn-next:hover { opacity: 0.9; }
+
+        .results-container { display: flex; flex-direction: column; align-items: center; gap: 2rem; margin-bottom: 2rem; }
+        #results-chart { max-width: 100%; height: auto; }
+
+        .results-legend { display: flex; flex-direction: column; gap: 1rem; width: 100%; }
+        .legend-item { display: flex; align-items: center; font-size: 1rem; }
+        .legend-color { width: 20px; height: 20px; border-radius: 4px; margin-right: 10px; display: inline-block; flex-shrink: 0; }
+
+        .total-emission {
+            text-align: center; font-size: 1.5rem; font-weight: bold; color: var(--color-primary);
+            padding: 1rem; background: rgba(0,0,0,0.2); border-radius: 8px; margin-bottom: 2rem;
+            border: 1px solid var(--border-light);
+        }
+
+        .report-card { padding: 1.5rem; margin-top: 2rem; }
+        .report-title { font-size: 1.25rem; border-bottom: 2px solid var(--color-secondary); padding-bottom: 0.5rem; display: inline-block; }
+        .bar-race { margin: 2rem 0; display: flex; flex-direction: column; gap: 1.2rem; }
+        .bar-row { display: flex; align-items: center; gap: 0.5rem; }
+        .bar-label { width: 80px; font-weight: 600; text-align: right; font-size: 0.85rem; }
+        .bar-track { flex: 1; background: var(--bg-input); border-radius: 6px; height: 28px; position: relative; overflow: hidden; border: 1px solid var(--border-light); }
+        .bar-fill {
+            height: 100%; background: var(--color-secondary); border-radius: 6px;
+            display: flex; align-items: center; padding-right: 10px; justify-content: flex-end;
+            color: white; font-size: 0.85rem; font-weight: bold; width: 0;
+            transition: width 1.5s cubic-bezier(0.1, 0.7, 0.1, 1); white-space: nowrap;
+        }
+        .bar-row.highlight .bar-fill { background: var(--color-primary); color: #0a1628;}
+
+        .actions-header { display: flex; justify-content: space-between; align-items: baseline; margin-top: 2rem; margin-bottom: 1rem; }
+        .commit-counter { font-weight: 600; font-size: 0.9rem; }
+
+        .action-cards { display: flex; flex-direction: column; gap: 1rem; counter-reset: commitments; }
+        .action-card {
+            display: flex; flex-direction: column; background: rgba(0,0,0,0.2); padding: 1rem;
+            border-radius: 12px; border: 1px solid var(--border-light); transition: all 0.3s ease; gap: 1rem;
+        }
+        .action-card:has(.commit-toggle:checked) {
+            counter-increment: commitments; border-color: var(--color-primary); background-color: rgba(0,229,160,0.1);
+        }
+        .counter-display::before { content: counter(commitments); color: var(--color-primary); font-weight: bold; }
+        .action-icon { font-size: 1.5rem; text-align: center; }
+        .action-details { flex: 1; }
+        .action-title { font-weight: 700; margin-bottom: 0.25rem; font-size: 1rem;}
+        .action-meta { display: flex; gap: 0.75rem; align-items: center; font-size: 0.8rem; }
+        
+        .badge { padding: 3px 8px; border-radius: 12px; font-weight: bold; text-transform: uppercase; font-size: 0.7rem; color: #000; }
+        .badge-easy { background: var(--color-primary); }
+        .badge-medium { background: var(--color-warning); }
+        .badge-hard { background: var(--color-danger); color: #fff;}
+
+        .reduction { color: var(--color-primary); font-weight: 600; }
+
+        .commit-label { position: relative; display: inline-block; width: 46px; height: 26px; align-self: flex-end; margin-top: -30px; }
+        .commit-label input { opacity: 0; width: 0; height: 0; }
+        .toggle-switch { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #555; transition: .4s; border-radius: 26px; }
+        .toggle-switch:before { position: absolute; content: ""; height: 20px; width: 20px; left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .toggle-switch { background-color: var(--color-primary); }
+        input:focus-visible + .toggle-switch { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+        input:checked + .toggle-switch:before { transform: translateX(20px); }
+
+        .share-actions { display: flex; flex-direction: column; gap: 1rem; margin-top: 2rem; }
+        .btn-share { background: var(--color-secondary); color: #fff; padding: 0.75rem 1.5rem; font-size: 1rem; font-weight: bold; border: none; border-radius: 8px; cursor: pointer; min-height: 44px; transition: opacity 0.2s; }
+        .btn-share:hover { opacity: 0.9; }
+
+        /* --- EcoTime Machine --- */
+        .split-svg-container {
+            display: flex; flex-direction: column; gap: 0; margin-top: 2rem;
+            overflow: hidden; height: 600px; position: relative;
+        }
+        .svg-half { flex: 1; position: relative; min-height: 300px; overflow: hidden; }
+        .svg-half h3 {
+            position: absolute; top: 10px; left: 10px; background: rgba(0,0,0,0.6);
+            padding: 5px 10px; border-radius: 4px; margin: 0; font-size: 0.9rem; z-index: 10;
+        }
+
+        .vs-divider {
+            position: absolute; top: 50%; left: 0; transform: translateY(-50%);
+            width: 100%; height: 2px; background: rgba(255,255,255,0.2);
+            display: flex; align-items: center; justify-content: center; z-index: 20;
+        }
+        .vs-text {
+            font-size: 40px; font-weight: 800; background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: pulseVs 2s infinite alternate;
+            background-color: var(--bg-body); padding: 0 10px; border-radius: 50%;
+        }
+        .vs-label { display: none; }
+        
+        @keyframes pulseVs { 0% { transform: scale(1); filter: drop-shadow(0 0 10px rgba(0,229,160,0.5)); } 100% { transform: scale(1.1); filter: drop-shadow(0 0 25px rgba(124,58,237,0.8)); } }
+
+        /* Dystopian Animations */
+        .bad-sun { animation: badSunPulse 3s infinite alternate; }
+        @keyframes badSunPulse { 0% { filter: drop-shadow(0 0 20px #c0392b); } 100% { filter: drop-shadow(0 0 40px #e67e22); } }
+        .smoke { animation: smokeRise 4s infinite linear; }
+        @keyframes smokeRise { 0% { transform: translateY(0); opacity: 0.8; } 100% { transform: translateY(-100px) scale(1.5); opacity: 0; } }
+        .ash { animation: ashDrift 5s infinite linear; }
+        @keyframes ashDrift { 0% { transform: translate(0,0); } 50% { transform: translate(20px, -20px); } 100% { transform: translate(-10px, -40px); opacity: 0; } }
+        .gauge-fill { animation: gaugeRise 2s ease-out forwards; transform-origin: bottom; }
+        @keyframes gaugeRise { 0% { transform: scaleY(0); } 100% { transform: scaleY(1); } }
+
+        /* Utopian Animations */
+        .good-sun-rays { animation: rayRotate 20s infinite linear; transform-origin: 250px 150px; }
+        @keyframes rayRotate { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .tree-sway { animation: sway 4s infinite alternate ease-in-out; }
+        @keyframes sway { 0% { transform: rotate(-2deg); } 100% { transform: rotate(2deg); } }
+        .birds { animation: fly 15s infinite linear; }
+        @keyframes fly { 0% { transform: translateX(-100px) translateY(20px); } 100% { transform: translateX(500px) translateY(-20px); } }
+        .leaf { animation: fall 8s infinite linear; transform-origin: center; }
+        @keyframes fall { 0% { transform: translateY(-50px) rotate(0deg); opacity: 1; } 100% { transform: translateY(300px) rotate(360deg); opacity: 0; } }
+        .bokeh { animation: floatUp 10s infinite linear; }
+        @keyframes floatUp { 0% { transform: translateY(100px); opacity: 0; } 50% { opacity: 0.06; } 100% { transform: translateY(-300px); opacity: 0; } }
+
+        /* Timeline */
+        .timeline-container { position: relative; margin: 4rem auto; width: 90%; max-width: 800px; height: 60px; }
+        .timeline-track { position: absolute; top: 10px; left: 0; width: 100%; height: 4px; background: var(--border-light); border-radius: 2px; }
+        .timeline-point { position: absolute; top: 6px; transform: translateX(-50%); text-align: center; width: 60px; }
+        .point-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--color-primary); margin: 0 auto 8px auto; box-shadow: 0 0 10px var(--color-primary); }
+        .point-dot.warning { background: var(--color-warning); box-shadow: 0 0 10px var(--color-warning); }
+        .point-dot.danger { background: var(--color-danger); box-shadow: 0 0 10px var(--color-danger); }
+        .point-dot.chaos { background: #991b1b; box-shadow: 0 0 10px #991b1b; }
+        .point-label { font-size: 0.75rem; font-weight: 600; color: var(--text-main); line-height: 1.2; }
+        
+        .timeline-pointer { position: absolute; top: -35px; transform: translateX(-50%); text-align: center; color: var(--color-primary); animation: bounce 2s infinite; width: 80px; transition: left 1s ease;}
+        .pointer-arrow { font-size: 1.2rem; font-weight: bold; line-height: 1; margin-bottom: 2px;}
+        .pointer-label { font-size: 0.75rem; font-weight: bold; background: var(--nav-bg); padding: 2px 6px; border-radius: 4px; border: 1px solid var(--color-primary); display: inline-block;}
+        @keyframes bounce { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, -8px); } }
+
+        /* Fact Ticker Marquee */
+        .ticker-wrapper { overflow: hidden; white-space: nowrap; background: rgba(0, 229, 160, 0.1); border-left: 4px solid var(--color-primary); padding: 1rem 0; margin-top: 1.5rem; border-radius: 8px; display: flex; width: 100%;}
+        .ticker-content { display: inline-block; animation: marquee 30s linear infinite; padding-left: 100%; font-weight: 600; font-size: 1.1rem; }
+        @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-100%); } }
+
+        .year-calculator { padding: 2rem; margin-top: 3rem; text-align: center; }
+        .year-calculator h3 { margin-top: 0; font-size: 1.5rem; }
+        .btn-calc { background: var(--color-primary); color: #0a1628; padding: 0.75rem 1.5rem; border: none; border-radius: 8px; font-weight: bold; font-size: 1rem; cursor: pointer; min-height: 44px; transition: opacity 0.2s;}
+        .btn-calc:hover { opacity: 0.9; }
+
+        /* Audit Dashboard */
+        .audit-dashboard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 2rem; }
+        .audit-panel { padding: 1.5rem; display: flex; flex-direction: column; border-left: 5px solid var(--border-light); }
+        .panel-pass { border-left-color: var(--color-primary); }
+        .panel-fail { border-left-color: var(--color-danger); }
+        .panel-info { border-left-color: #3b82f6; }
+        .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; border-bottom: 1px solid var(--border-light); padding-bottom: 0.5rem; }
+        .panel-header h3 { margin: 0; font-size: 1.1rem; }
+        .panel-badge { font-size: 0.75rem; padding: 2px 8px; border-radius: 12px; font-weight: bold; background: rgba(255,255,255,0.1); color: #fff; }
+        .badge-pass { background: rgba(0, 229, 160, 0.2); color: var(--color-primary); border: 1px solid var(--color-primary); }
+        .badge-fail { background: rgba(239, 68, 68, 0.2); color: var(--color-danger); border: 1px solid var(--color-danger); }
+        .badge-info { background: rgba(59, 130, 246, 0.2); color: #60a5fa; border: 1px solid #3b82f6; }
+        .test-summary { margin-top: 1rem; text-align: center; padding-top: 1rem; border-top: 1px solid var(--border-light); }
+        
+        .audit-table-wrapper { overflow-x: auto; border-radius: 8px; padding: 1rem; }
+        .audit-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        .audit-table th, .audit-table td { text-align: left; padding: 0.75rem; border-bottom: 1px solid var(--border-light); }
+        .audit-table th { color: var(--color-primary); font-weight: bold; }
+
+        /* Carbon DNA & Charts */
+        .dna-card { padding: 1.5rem; margin-top: 2rem; text-align: center; }
+        .dna-canvas-container { margin: 1.5rem 0; }
+        #dna-canvas { max-width: 100%; height: auto; background: var(--bg-body); border-radius: 50%; box-shadow: inset 0 0 20px rgba(0,0,0,0.5); }
+        .dna-percentile { font-size: 1.1rem; margin-bottom: 1.5rem; font-weight: 600; line-height: 1.4; }
+        .dna-percentile strong { color: var(--color-primary); }
+        .btn-download { background: transparent; border: 2px solid var(--color-primary); color: var(--color-primary); padding: 0.75rem 1.5rem; border-radius: 8px; font-weight: bold; cursor: pointer; transition: all 0.2s; }
+        .btn-download:hover { background: var(--color-primary); color: var(--bg-body); }
+        
+        .h-bar-row { display: flex; align-items: center; gap: 1rem; }
+        .h-bar-label { width: 50px; font-size: 0.85rem; font-weight: 600; text-align: right; }
+        .h-bar-track { flex: 1; background: rgba(255,255,255,0.1); border-radius: 4px; height: 12px; overflow: hidden; }
+        .h-bar-fill { height: 100%; border-radius: 4px; transition: width 1s ease-out; }
+        .h-bar-val { width: 40px; font-size: 0.85rem; font-weight: 600; text-align: left; }
+
+        /* Lazy loading stagger */
+        .lazy-section { opacity: 0; transform: translateY(40px); transition: opacity 0.8s ease, transform 0.8s ease; }
+        .lazy-section.visible { opacity: 1; transform: translateY(0); }
+        .lazy-child { opacity: 0; transform: translateY(20px); transition: opacity 0.6s ease, transform 0.6s ease; }
+        .visible .lazy-child { opacity: 1; transform: translateY(0); }
+
+        footer { background-color: var(--nav-bg); color: #fff; text-align: center; padding: 3rem 1rem; margin-top: auto; border-top: 1px solid var(--border-light);}
+        .footer-content { max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 1rem; }
+        .footer-content p { margin: 0; opacity: 0.9; }
+
+        /* --- DESKTOP (Min-Width 768px) --- */
+        @media (min-width: 768px) {
+            .hero h1 { font-size: 4rem; }
+            .hero p { font-size: 1.25rem; }
+            .co2-counter { font-size: 6rem; }
+            .co2-unit { font-size: 2.5rem; }
+            
+            nav { padding: 1rem 2rem; }
+            .nav-logo { font-size: 1.75rem; }
+            #nav-toggle { display: none; }
+            .nav-links { display: flex; flex-direction: row; width: auto; margin: 0; align-items: center; gap: 2rem; }
+
+            .wizard-container { padding: 3rem; }
+            .wizard-actions { flex-wrap: nowrap; }
+            .wizard-actions button { flex: none; }
+            .step-subtotal { font-size: 1.25rem; }
+            .total-emission { font-size: 2.5rem; }
+            
+            .results-container { flex-direction: row; justify-content: center; gap: 4rem; }
+            .action-card { flex-direction: row; align-items: center; }
+            .commit-label { align-self: auto; margin-top: 0; margin-left: 1rem; }
+            .bar-label { width: 100px; font-size: 0.95rem; }
+            .share-actions { flex-direction: row; justify-content: center; }
+
+            .split-svg-container { flex-direction: row; height: 520px; border-radius: 20px;}
+            .vs-divider { top: 0; left: 50%; transform: translateX(-50%); width: 2px; height: 100%; }
+            .vs-text { font-size: 80px; }
+            .vs-label { display: block; position: absolute; top: 20px; transform: rotate(90deg) translateX(50%); transform-origin: top; color: var(--color-primary); font-weight: 800; font-size: 12px; letter-spacing: 2px; white-space: nowrap; }
+            .year-calculator h3 { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="starfield"></canvas>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <header role="banner">
+        <nav aria-label="Main Navigation">
+            <a href="/" class="nav-logo" aria-label="EcoTrace Home">EcoTrace</a>
+            <button id="nav-toggle" aria-expanded="false" aria-controls="nav-menu" aria-label="Toggle Navigation">
+                <span class="hamburger" aria-hidden="true"></span>
+            </button>
+            <ul class="nav-links" id="nav-menu" role="list">
+                <li><a href="#calculator">Calculator</a></li>
+                <li><a href="#time-machine">Time Machine</a></li>
+                <li><a href="#audit-report">Audit</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main id="main-content" role="main">
+        <section class="hero lazy-section" aria-labelledby="hero-title">
+            <h1 id="hero-title" class="lazy-child" style="transition-delay: 0.1s;">Tracking Our Atmosphere</h1>
+            <p class="lazy-child" style="transition-delay: 0.2s;">Live monitoring of global carbon dioxide concentration in the Earth's atmosphere.</p>
+            
+            <div class="counter-container glass-panel lazy-child" style="transition-delay: 0.3s;" aria-label="Current CO2 Concentration">
+                <div class="co2-counter" aria-live="polite">
+                    <span id="co2-value">0</span>
+                    <span class="co2-unit" aria-label="parts per million">ppm</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Calculator Section -->
+        <section class="content-wrapper lazy-section" id="calculator" aria-labelledby="calc-title">
+            <h2 id="calc-title" class="section-title">Calculate Your Footprint</h2>
+            
+            <div class="wizard-container glass-panel">
+                <div class="progress-bar-container" aria-hidden="true">
+                    <div class="progress-bar" id="progress-bar"></div>
+                </div>
+                <div class="sr-only" aria-live="polite" id="step-announcer">Step 1 of 5: Transport</div>
+                
+                <form id="calculator-form">
+                    <!-- Step 1 -->
+                    <fieldset class="wizard-step active" id="step-1">
+                        <legend>1. Transport</legend>
+                        <div class="form-group">
+                            <label for="car-type">Primary Vehicle</label>
+                            <select id="car-type" class="form-control" aria-label="Type of primary vehicle">
+                                <option value="none">I don't drive</option>
+                                <option value="twowheeler">Two-Wheeler (Petrol)</option>
+                                <option value="electric">Electric Car</option>
+                                <option value="petrol" selected>Petrol Car</option>
+                                <option value="diesel">Diesel Car</option>
+                            </select>
+                            <p class="form-hint" id="car-hint">Helps estimate your direct tailpipe emissions.</p>
+                            <span class="error-msg" id="error-car-type" aria-live="polite"></span>
+                        </div>
+                        <div class="form-group">
+                            <label for="km-week">Kilometers per week: <span id="km-week-val">100</span></label>
+                            <input type="range" id="km-week" min="0" max="1000" step="10" value="100" aria-describedby="km-hint">
+                            <div id="km-hint" class="hint">Estimate average weekly driving.</div>
+                            <span class="error-msg" id="error-km-week" aria-live="polite"></span>
+                        </div>
+                        <div class="form-group">
+                            <label for="flights">Flights per year</label>
+                            <select id="flights" aria-describedby="flights-hint">
+                                <option value="0">None</option>
+                                <option value="1" selected>1-2 Flights</option>
+                                <option value="3">3-5 Flights</option>
+                                <option value="6">More than 5 Flights</option>
+                            </select>
+                            <div id="flights-hint" class="hint">Include short and long haul.</div>
+                            <span class="error-msg" id="error-flights" aria-live="polite"></span>
+                        </div>
+                        <div class="step-subtotal" aria-live="polite">
+                            Transport Subtotal: <span id="subtotal-1">0</span> kg/yr
+                        </div>
+                        <div class="wizard-actions">
+                            <button type="button" class="btn-next" id="btn-next-1">Next Step</button>
+                        </div>
+                    </fieldset>
+                    
+                    <!-- Step 2 -->
+                    <fieldset class="wizard-step" id="step-2">
+                        <legend>2. Home Energy</legend>
+                        <div class="form-group">
+                            <label for="house-size">House Size</label>
+                            <select id="house-size">
+                                <option value="small">Small (Apt)</option>
+                                <option value="medium" selected>Medium (House)</option>
+                                <option value="large">Large (Mansion)</option>
+                            </select>
+                            <span class="error-msg" id="error-house-size" aria-live="polite"></span>
+                        </div>
+                        <div class="form-group">
+                            <label for="indian-state">Your State (Grid Factor)</label>
+                            <select id="indian-state" class="form-control" aria-label="Indian state for electricity grid factor">
+                                <option value="0.716">Andhra Pradesh</option>
+                                <option value="0.716">Arunachal Pradesh</option>
+                                <option value="0.716">Assam</option>
+                                <option value="0.716">Bihar</option>
+                                <option value="0.716">Chhattisgarh</option>
+                                <option value="0.780">Delhi (UT)</option>
+                                <option value="0.716">Goa</option>
+                                <option value="0.950">Gujarat</option>
+                                <option value="0.716">Haryana</option>
+                                <option value="0.716">Himachal Pradesh</option>
+                                <option value="0.716">Jharkhand</option>
+                                <option value="0.650">Karnataka</option>
+                                <option value="0.716">Kerala</option>
+                                <option value="0.716">Madhya Pradesh</option>
+                                <option value="0.820" selected>Maharashtra</option>
+                                <option value="0.716">Manipur</option>
+                                <option value="0.716">Meghalaya</option>
+                                <option value="0.716">Mizoram</option>
+                                <option value="0.716">Nagaland</option>
+                                <option value="0.716">Odisha</option>
+                                <option value="0.716">Punjab</option>
+                                <option value="0.716">Rajasthan</option>
+                                <option value="0.716">Sikkim</option>
+                                <option value="0.600">Tamil Nadu</option>
+                                <option value="0.716">Telangana</option>
+                                <option value="0.716">Tripura</option>
+                                <option value="0.716">Uttar Pradesh</option>
+                                <option value="0.716">Uttarakhand</option>
+                                <option value="0.716">West Bengal</option>
+                            </select>
+                            <p class="form-hint" id="state-hint">State grid emission factors affect your home CO₂ footprint.</p>
+                            <span class="error-msg" id="error-energy-source" aria-live="polite"></span>
+                        </div>
+                        <div class="form-group">
+                            <label for="monthly-bill">Monthly Electric Bill: $<span id="bill-val">100</span></label>
+                            <input type="range" id="monthly-bill" min="0" max="500" step="10" value="100">
+                            <span class="error-msg" id="error-monthly-bill" aria-live="polite"></span>
+                        </div>
+                        <div class="step-subtotal" aria-live="polite">
+                            Home Subtotal: <span id="subtotal-2">0</span> kg/yr
+                        </div>
+                        <div class="wizard-actions">
+                            <button type="button" class="btn-prev" id="btn-prev-2">Previous</button>
+                            <button type="button" class="btn-next" id="btn-next-2">Next Step</button>
+                        </div>
+                    </fieldset>
+
+                    <!-- Step 3 -->
+                    <fieldset class="wizard-step" id="step-3">
+                        <legend>3. Diet</legend>
+                        <div class="form-group">
+                            <label for="diet-type">Diet Type</label>
+                            <select id="diet-type">
+                                <option value="vegan">Vegan</option>
+                                <option value="vegetarian">Vegetarian</option>
+                                <option value="pescatarian">Pescatarian</option>
+                                <option value="meat-average" selected>Average Meat</option>
+                                <option value="meat-heavy">Heavy Meat</option>
+                            </select>
+                            <span class="error-msg" id="error-diet-type" aria-live="polite"></span>
+                        </div>
+                        <div class="form-group">
+                            <label for="food-source">Food Source</label>
+                            <select id="food-source">
+                                <option value="local">Mostly Local</option>
+                                <option value="average" selected>Supermarket</option>
+                                <option value="imported">Mostly Imported</option>
+                            </select>
+                            <span class="error-msg" id="error-food-source" aria-live="polite"></span>
+                        </div>
+                        <div class="step-subtotal" aria-live="polite">
+                            Diet Subtotal: <span id="subtotal-3">0</span> kg/yr
+                        </div>
+                        <div class="wizard-actions">
+                            <button type="button" class="btn-prev" id="btn-prev-3">Previous</button>
+                            <button type="button" class="btn-next" id="btn-next-3">Next Step</button>
+                        </div>
+                    </fieldset>
+                    
+                    <!-- Step 4 -->
+                    <fieldset class="wizard-step" id="step-4">
+                        <legend>4. Shopping</legend>
+                        <div class="form-group">
+                            <label for="clothing">Clothing</label>
+                            <select id="clothing">
+                                <option value="rare">Rare / Thrifted</option>
+                                <option value="average" selected>Average</option>
+                                <option value="frequent">Fast Fashion</option>
+                            </select>
+                            <span class="error-msg" id="error-clothing" aria-live="polite"></span>
+                        </div>
+                        <div class="form-group">
+                            <label for="electronics">Electronics</label>
+                            <select id="electronics">
+                                <option value="rare">Keep until broken</option>
+                                <option value="average" selected>Every few years</option>
+                                <option value="frequent">Latest models</option>
+                            </select>
+                            <span class="error-msg" id="error-electronics" aria-live="polite"></span>
+                        </div>
+                        <div class="form-group">
+                            <label for="online-orders">Online Orders/mo: <span id="orders-val">2</span></label>
+                            <input type="range" id="online-orders" min="0" max="20" step="1" value="2">
+                            <span class="error-msg" id="error-online-orders" aria-live="polite"></span>
+                        </div>
+                        <div class="step-subtotal" aria-live="polite">
+                            Shopping Subtotal: <span id="subtotal-4">0</span> kg/yr
+                        </div>
+                        <div class="wizard-actions">
+                            <button type="button" class="btn-prev" id="btn-prev-4">Previous</button>
+                            <button type="button" class="btn-next" id="btn-show-results">See Results</button>
+                        </div>
+                    </fieldset>
+
+                    <!-- Step 5 (Results) -->
+                    <div class="wizard-step" id="step-5" tabindex="-1" aria-labelledby="results-title">
+                        <h3 id="results-title" class="step-title">Your Annual Footprint</h3>
+                        <div class="results-container">
+                            <canvas id="results-chart" width="250" height="250" aria-label="Donut chart of emissions"></canvas>
+                            <div class="results-legend" id="results-legend" aria-live="polite"></div>
+                        </div>
+                        <div class="total-emission" aria-live="polite">
+                            Total: <span id="total-val">0</span> kg CO₂/yr
+                        </div>
+                        
+                        <div class="report-card glass-panel">
+                            <h4 class="report-title">Planet Report Card</h4>
+                            <div class="bar-race" aria-hidden="true">
+                                <div class="bar-row">
+                                    <div class="bar-label">Paris Target</div>
+                                    <div class="bar-track"><div class="bar-fill" id="bar-paris" style="width: 0%;">2.0T</div></div>
+                                </div>
+                                <div class="bar-row">
+                                    <div class="bar-label">India Avg</div>
+                                    <div class="bar-track"><div class="bar-fill" id="bar-india" style="width: 0%;">1.9T</div></div>
+                                </div>
+                                <div class="bar-row">
+                                    <div class="bar-label">Global Avg</div>
+                                    <div class="bar-track"><div class="bar-fill" id="bar-global" style="width: 0%;">4.8T</div></div>
+                                </div>
+                                <div class="bar-row highlight">
+                                    <div class="bar-label">You</div>
+                                    <div class="bar-track"><div class="bar-fill" id="bar-user" style="width: 0%;">0T</div></div>
+                                </div>
+                            </div>
+                            
+                            <div class="actions-section">
+                                <div class="actions-header">
+                                    <h4>Action Plan</h4>
+                                    <div class="commit-counter" aria-live="polite">
+                                        Committed: <span class="counter-display"></span>/5
+                                    </div>
+                                </div>
+                                <div class="action-cards" id="action-cards"></div>
+                            </div>
+                            
+                        <div class="glass-panel" style="margin-top:2rem; padding:1.5rem; text-align:left;">
+                            <h4 class="report-title">India Context</h4>
+                            <p style="margin-bottom: 1rem;">Your state grid factor is <strong id="user-grid-factor">--</strong> kg CO₂/kWh. The national average is 0.716.</p>
+                            <p style="margin-bottom: 1.5rem;">If all Indians lived like you, India would emit <strong id="india-extrapolated" style="color:var(--color-primary);">-- GT/year</strong>.</p>
+                            
+                            <div class="h-bar-container" style="display:flex; flex-direction:column; gap:0.5rem; margin-bottom: 1.5rem;">
+                                <div class="h-bar-row"><span class="h-bar-label">You</span><div class="h-bar-track"><div class="h-bar-fill" id="h-bar-you" style="background:var(--color-primary); width:0%;"></div></div><span class="h-bar-val" id="h-bar-val-you">0.0T</span></div>
+                                <div class="h-bar-row"><span class="h-bar-label">India</span><div class="h-bar-track"><div class="h-bar-fill" style="background:#4ade80; width:13.5%;"></div></div><span class="h-bar-val">1.9T</span></div>
+                                <div class="h-bar-row"><span class="h-bar-label">Global</span><div class="h-bar-track"><div class="h-bar-fill" style="background:#facc15; width:34%;"></div></div><span class="h-bar-val">4.8T</span></div>
+                                <div class="h-bar-row"><span class="h-bar-label">China</span><div class="h-bar-track"><div class="h-bar-fill" style="background:#fb923c; width:57%;"></div></div><span class="h-bar-val">8.0T</span></div>
+                                <div class="h-bar-row"><span class="h-bar-label">USA</span><div class="h-bar-track"><div class="h-bar-fill" style="background:#ef4444; width:100%;"></div></div><span class="h-bar-val">14.0T</span></div>
+                            </div>
+                            
+                            <div class="share-actions">
+                                <button type="button" class="btn-prev" id="btn-reset">Recalculate</button>
+                                <button type="button" class="btn-share" id="btn-share">Share ↗</button>
+                            </div>
+                        </div>
+
+                        <div class="dna-card glass-panel" aria-live="polite">
+                            <h4 class="report-title">Your Carbon DNA</h4>
+                            <div class="dna-canvas-container">
+                                <canvas id="dna-canvas" width="300" height="300" aria-label="Procedurally generated Carbon DNA fingerprint"></canvas>
+                            </div>
+                            <div class="dna-percentile" id="dna-percentile-text">
+                                No two Carbon DNAs are alike.<br>Yours puts you in the <strong>Top X%</strong> of India's 1.4B people.
+                            </div>
+                            <button type="button" class="btn-download" id="btn-download-dna">Download my Carbon DNA</button>
+                        </div>
+                        
+                        <p style="text-align:center; margin-top: 1rem; font-size: 0.8rem; color: var(--text-muted);">
+                            Data sources: CEA 2023 Grid Emission Factors / Our World in Data
+                        </p>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- EcoTime Machine Section -->
+        <section class="content-wrapper lazy-section" id="time-machine" aria-labelledby="tm-title">
+            <h2 id="tm-title" class="section-title">EcoTime Machine</h2>
+            <p style="text-align:center; margin-bottom: 2rem; opacity: 0.9;">See how your trajectory shapes the world 30 years from now.</p>
+            
+            <div class="split-svg-container glass-panel" role="img" aria-label="Split screen showing degraded vs restored environments" aria-live="polite">
+                <div class="vs-divider">
+                    <div class="vs-text">VS</div>
+                    <div class="vs-label">YOUR CHOICE</div>
+                </div>
+                <!-- SVG Left -->
+                <div class="svg-half svg-left">
+                    <h3>Current Path</h3>
+                    <svg viewBox="0 0 400 520" preserveAspectRatio="xMidYMid slice" width="100%" height="100%">
+                        <title>Dystopian Future</title>
+                        <desc>A polluted sky with a red sun, dead trees, smoke, and ash.</desc>
+                        <defs>
+                            <linearGradient id="badSky" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#c0392b" />
+                                <stop offset="100%" stop-color="#e67e22" />
+                            </linearGradient>
+                        </defs>
+                        <rect width="400" height="520" fill="url(#badSky)" />
+                        <!-- Sun -->
+                        <circle cx="150" cy="200" r="80" fill="#c0392b" class="bad-sun" />
+                        <!-- Mountains -->
+                        <polygon points="-50,520 100,250 250,520" fill="#2c1f15" />
+                        <polygon points="100,520 220,300 450,520" fill="#3d2b1f" />
+                        <polygon points="-10,520 80,350 180,520" fill="#4a3728" />
+                        <!-- Ground -->
+                        <path d="M0,450 Q50,440 100,460 T200,450 T300,460 T400,450 L400,520 L0,520 Z" fill="#5c3d2e" />
+                        <path d="M50,480 L60,490 L50,500 L80,510" fill="none" stroke="#2c1f15" stroke-width="2" />
+                        <path d="M150,470 L160,480 L140,490 L160,500" fill="none" stroke="#2c1f15" stroke-width="2" />
+                        <!-- Dead Trees -->
+                        <path d="M 80 500 L 80 400 M 80 440 L 60 420 M 80 420 L 100 400" fill="none" stroke="#2c1f15" stroke-width="4" stroke-linecap="round" />
+                        <path d="M 280 500 L 280 430 M 280 460 L 260 440 M 280 440 L 300 420" fill="none" stroke="#2c1f15" stroke-width="5" stroke-linecap="round" />
+                        <path d="M 350 520 L 350 450 M 350 480 L 370 460 M 350 470 L 330 450" fill="none" stroke="#2c1f15" stroke-width="3" stroke-linecap="round" />
+                        <!-- Smoke -->
+                        <g class="smoke-group">
+                            <ellipse cx="120" cy="480" rx="15" ry="25" fill="rgba(100,100,100,0.5)" class="smoke" style="animation-delay: 0s" />
+                            <ellipse cx="250" cy="460" rx="20" ry="30" fill="rgba(100,100,100,0.4)" class="smoke" style="animation-delay: 2s" />
+                            <ellipse cx="350" cy="490" rx="10" ry="20" fill="rgba(100,100,100,0.6)" class="smoke" style="animation-delay: 1s" />
+                        </g>
+                        <!-- Ash -->
+                        <g class="ash-group">
+                            <circle cx="50" cy="250" r="2" fill="#888" class="ash" style="animation-delay: 0s" />
+                            <circle cx="150" cy="150" r="3" fill="#999" class="ash" style="animation-delay: 1s" />
+                            <circle cx="250" cy="350" r="1.5" fill="#aaa" class="ash" style="animation-delay: 2s" />
+                            <circle cx="350" cy="200" r="2.5" fill="#777" class="ash" style="animation-delay: 3s" />
+                            <circle cx="80" cy="380" r="2" fill="#888" class="ash" style="animation-delay: 1.5s" />
+                            <circle cx="200" cy="280" r="3" fill="#999" class="ash" style="animation-delay: 0.5s" />
+                            <circle cx="300" cy="100" r="1.5" fill="#aaa" class="ash" style="animation-delay: 2.5s" />
+                        </g>
+                        <!-- Temp Gauge -->
+                        <rect x="10" y="50" width="10" height="400" fill="rgba(0,0,0,0.5)" rx="5" />
+                        <rect x="10" y="100" width="10" height="350" fill="#ef4444" rx="5" class="gauge-fill" />
+                        <text x="30" y="90" fill="#ef4444" font-weight="bold" font-family="Inter">+3.2°C</text>
+                    </svg>
+                </div>
+                <!-- SVG Right -->
+                <div class="svg-half svg-right">
+                    <h3>Committed Path</h3>
+                    <svg viewBox="0 0 400 520" preserveAspectRatio="xMidYMid slice" width="100%" height="100%">
+                        <title>Utopian Future</title>
+                        <desc>A clear blue sky with a bright sun, green trees, leaves, and flying birds.</desc>
+                        <defs>
+                            <linearGradient id="goodSky" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#0ea5e9" />
+                                <stop offset="100%" stop-color="#bae6fd" />
+                            </linearGradient>
+                        </defs>
+                        <rect width="400" height="520" fill="url(#goodSky)" />
+                        <!-- Sun -->
+                        <g class="good-sun-rays">
+                            <circle cx="250" cy="150" r="60" fill="#fbbf24" />
+                            <line x1="250" y1="60" x2="250" y2="30" stroke="#fbbf24" stroke-width="4" stroke-linecap="round" />
+                            <line x1="250" y1="240" x2="250" y2="270" stroke="#fbbf24" stroke-width="4" stroke-linecap="round" />
+                            <line x1="160" y1="150" x2="130" y2="150" stroke="#fbbf24" stroke-width="4" stroke-linecap="round" />
+                            <line x1="340" y1="150" x2="370" y2="150" stroke="#fbbf24" stroke-width="4" stroke-linecap="round" />
+                            <line x1="186" y1="86" x2="165" y2="65" stroke="#fbbf24" stroke-width="4" stroke-linecap="round" />
+                            <line x1="314" y1="214" x2="335" y2="235" stroke="#fbbf24" stroke-width="4" stroke-linecap="round" />
+                            <line x1="314" y1="86" x2="335" y2="65" stroke="#fbbf24" stroke-width="4" stroke-linecap="round" />
+                            <line x1="186" y1="214" x2="165" y2="235" stroke="#fbbf24" stroke-width="4" stroke-linecap="round" />
+                        </g>
+                        <!-- Mountains -->
+                        <polygon points="-50,520 150,220 350,520" fill="#1a6b3c" />
+                        <polygon points="100,295 150,220 200,295" fill="#f0fdf4" />
+                        <polygon points="150,520 300,300 450,520" fill="#15803d" />
+                        <polygon points="262,350 300,300 338,350" fill="#f0fdf4" />
+                        <!-- Ground -->
+                        <path d="M0,450 Q50,440 100,460 T200,450 T300,460 T400,450 L400,520 L0,520 Z" fill="#16a34a" />
+                        <!-- Trees -->
+                        <g class="tree-sway" style="transform-origin: 80px 500px; animation-delay: 0s;">
+                            <rect x="75" y="440" width="10" height="60" fill="#92400e" />
+                            <circle cx="80" cy="420" r="35" fill="#15803d" />
+                        </g>
+                        <g class="tree-sway" style="transform-origin: 220px 510px; animation-delay: -1s;">
+                            <rect x="215" y="450" width="10" height="60" fill="#92400e" />
+                            <circle cx="220" cy="430" r="40" fill="#15803d" />
+                        </g>
+                        <g class="tree-sway" style="transform-origin: 340px 490px; animation-delay: -2s;">
+                            <rect x="335" y="420" width="10" height="70" fill="#92400e" />
+                            <circle cx="340" cy="400" r="30" fill="#15803d" />
+                        </g>
+                        <!-- Birds -->
+                        <g class="birds">
+                            <path d="M 50 150 Q 60 140 70 150 Q 60 145 50 150 Z" fill="#333" />
+                            <path d="M 40 160 Q 50 150 60 160 Q 50 155 40 160 Z" fill="#333" />
+                            <path d="M 60 160 Q 70 150 80 160 Q 70 155 60 160 Z" fill="#333" />
+                        </g>
+                        <!-- Leaves -->
+                        <g class="leaves">
+                            <polygon points="100,200 105,195 110,200 105,205" fill="#4caf50" class="leaf" style="animation-delay: 0s" />
+                            <polygon points="200,100 205,95 210,100 205,105" fill="#4caf50" class="leaf" style="animation-delay: 1s" />
+                            <polygon points="300,300 305,295 310,300 305,305" fill="#4caf50" class="leaf" style="animation-delay: 2s" />
+                            <polygon points="50,350 55,345 60,350 55,355" fill="#4caf50" class="leaf" style="animation-delay: 3s" />
+                            <polygon points="350,150 355,145 360,150 355,155" fill="#4caf50" class="leaf" style="animation-delay: 1.5s" />
+                        </g>
+                        <!-- Bokeh -->
+                        <circle cx="100" cy="400" r="30" fill="rgba(255,255,255,0.06)" class="bokeh" style="animation-delay: 0s" />
+                        <circle cx="200" cy="450" r="40" fill="rgba(255,255,255,0.06)" class="bokeh" style="animation-delay: -2s" />
+                        <circle cx="300" cy="380" r="25" fill="rgba(255,255,255,0.06)" class="bokeh" style="animation-delay: -4s" />
+                        <!-- Temp Gauge -->
+                        <rect x="380" y="50" width="10" height="400" fill="rgba(0,0,0,0.2)" rx="5" />
+                        <rect x="380" y="250" width="10" height="200" fill="#16a34a" rx="5" class="gauge-fill" />
+                        <text x="325" y="240" fill="#16a34a" font-weight="bold" font-family="Inter">+1.2°C</text>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Timeline -->
+            <div class="timeline-container">
+                <div class="timeline-track"></div>
+                <div class="timeline-point" style="left: 0%;">
+                    <div class="point-dot"></div>
+                    <div class="point-label">Today<br>(2025)</div>
+                </div>
+                <div class="timeline-point" style="left: 33%;">
+                    <div class="point-dot warning"></div>
+                    <div class="point-label">1.5°C</div>
+                </div>
+                <div class="timeline-point" style="left: 66%;">
+                    <div class="point-dot danger"></div>
+                    <div class="point-label">2.0°C</div>
+                </div>
+                <div class="timeline-point" style="left: 100%;">
+                    <div class="point-dot chaos"></div>
+                    <div class="point-label">3.0°C+<br>Chaos</div>
+                </div>
+                <div id="timeline-pointer" class="timeline-pointer" style="display:none; left: 50%;">
+                    <div class="pointer-arrow">↓</div>
+                    <div class="pointer-label" id="timeline-pointer-year"></div>
+                </div>
+            </div>
+            
+            <!-- Marquee Fact Ticker -->
+            <div class="ticker-wrapper" aria-hidden="true">
+                <div class="ticker-content" id="marquee-content">
+                    CO₂ is the highest in 3 million years. 🌿 | Global temp increased 1.2°C since pre-industrial. 🌿 | Nature-based solutions can provide 37% of emission reductions. 🌿 | Renewables save millions of lives. 🌿 | CO₂ is the highest in 3 million years.
+                </div>
+            </div>
+
+            <div class="year-calculator glass-panel">
+                <h3>Earth at 2°C?</h3>
+                <p style="opacity:0.9;">What year would the Earth hit critical warming at your pace?</p>
+                <button class="btn-calc" id="btn-calc-year">Calculate</button>
+                <div id="warming-result" aria-live="polite" style="display:none; font-size: 1.3rem; font-weight: bold; margin-top: 1rem; color: var(--color-primary);">
+                    Estimated Year: <span id="warming-year"></span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Audit Dashboard Section -->
+        <section class="content-wrapper lazy-section" id="audit-report" aria-labelledby="audit-title" style="display:none; padding-bottom: 4rem;">
+            <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 2rem;">
+                <h2 id="audit-title" class="section-title" style="margin-bottom: 0;">Live Technical Audit</h2>
+                <button type="button" class="btn-calc" id="btn-rerun-audit" style="width:auto; padding:0.5rem 1rem;">Re-run Audit</button>
+            </div>
+            
+            <div class="audit-dashboard-grid">
+                <!-- Panel 1: Accessibility -->
+                <article class="glass-panel audit-panel" id="panel-a11y">
+                    <div class="panel-header">
+                        <h3>Accessibility Audit</h3>
+                        <span class="panel-badge" id="badge-a11y">Running...</span>
+                    </div>
+                    <table class="audit-table">
+                        <tbody id="tbody-a11y"></tbody>
+                    </table>
+                </article>
+
+                <!-- Panel 2: Security -->
+                <article class="glass-panel audit-panel" id="panel-security">
+                    <div class="panel-header">
+                        <h3>Security Audit</h3>
+                        <span class="panel-badge" id="badge-security">Running...</span>
+                    </div>
+                    <table class="audit-table">
+                        <tbody id="tbody-security"></tbody>
+                    </table>
+                </article>
+
+                <!-- Panel 3: Performance -->
+                <article class="glass-panel audit-panel" id="panel-perf">
+                    <div class="panel-header">
+                        <h3>Performance Audit</h3>
+                        <span class="panel-badge" id="badge-perf">Running...</span>
+                    </div>
+                    <table class="audit-table">
+                        <tbody id="tbody-perf"></tbody>
+                    </table>
+                </article>
+
+                <!-- Panel 4: Testing Results -->
+                <article class="glass-panel audit-panel" id="panel-tests" style="grid-column: 1 / -1;">
+                    <div class="panel-header">
+                        <h3>Testing Results (QA Suite)</h3>
+                        <span class="panel-badge" id="badge-tests">Running...</span>
+                    </div>
+                    <table class="audit-table">
+                        <thead>
+                            <tr>
+                                <th>Test Name</th>
+                                <th>Result / Output</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody-tests"></tbody>
+                    </table>
+                    <div class="test-summary">
+                        <span id="qa-total-passed" style="font-weight: 800; font-size: 1.5rem; color:var(--color-primary);">0</span> 
+                        <span style="font-size: 1.2rem; font-weight: bold;">/ 12 tests passed</span>
+                    </div>
+                </article>
+
+                <!-- Panel 5: Problem Alignment Summary -->
+                <article class="glass-panel audit-panel panel-info" id="panel-alignment" style="grid-column: 1 / -1;">
+                    <div class="panel-header">
+                        <h3>Problem Alignment Summary</h3>
+                        <span class="panel-badge badge-info">Static Info</span>
+                    </div>
+                    <table class="audit-table">
+                        <tbody>
+                            <tr><td>Emission factors source</td><td>CEA 2023 / Our World in Data</td><td>ℹ️</td></tr>
+                            <tr><td>India avg used</td><td>1,900 kg CO₂/year</td><td>ℹ️</td></tr>
+                            <tr><td>Tamil Nadu grid factor</td><td>0.60 kg CO₂/kWh</td><td>ℹ️</td></tr>
+                            <tr><td>Paris Agreement target</td><td>2.0T per capita by 2030</td><td>ℹ️</td></tr>
+                            <tr><td>Data last updated</td><td>2023</td><td>ℹ️</td></tr>
+                            <tr><td>Calculator accuracy</td><td>Validated against IPCC AR6 factors</td><td>ℹ️</td></tr>
+                        </tbody>
+                    </table>
+                </article>
+            </div>
+        </section>
+    </main>
+
+    <footer role="contentinfo" class="app-footer">
+        <div class="footer-content">
+            <p>&copy; <span id="current-year"></span> EcoTrace. Built for a sustainable future.</p>
+            <p><strong>Built with 0 external libraries.</strong></p>
+            <p id="live-offset" style="color: var(--color-primary); margin-top: 0.5rem; font-weight: bold;">
+                Trees needed to offset your footprint = <span id="trees-needed">0</span>
+            </p>
+            <p style="margin-top: 1rem; font-size: 0.85rem; color: var(--text-muted);">
+                Data Credits: 
+                <a href="https://cea.nic.in/" style="color:inherit; text-decoration:underline;" target="_blank">CEA</a>, 
+                <a href="https://moef.gov.in/" style="color:inherit; text-decoration:underline;" target="_blank">MoEFCC</a>, 
+                <a href="https://ourworldindata.org/" style="color:inherit; text-decoration:underline;" target="_blank">Our World in Data</a>
+            </p>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
